@@ -2,6 +2,28 @@ export default function Tools() {
   return (
     <div className="px-6 py-6 space-y-8 pb-32 font-sans md:px-8 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-10 md:pb-24 md:items-start">
 
+      {/* Travel Agency Official Page */}
+      <section className="border-t border-[#D6D0C4] pt-6">
+        <h3 className="text-sm font-bold text-[#7C8B99] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
+          ✦ 旅行社官方行程
+        </h3>
+        <div className="text-sm text-[#4A4A43] space-y-3">
+          <div>
+            <div className="font-serif font-bold text-[#43473F] text-base leading-snug">紫愛英國、早鳥省3000雙名校雙遊船、倫敦眼摩天輪、史前巨石彼得兔、披頭四主題飯店九日</div>
+            <div className="text-[0.62rem] text-gray-400 mt-1">可樂旅遊 · Tour Code ELB080309CI6 · 2026/08/03–08/11</div>
+          </div>
+          <a
+            href="https://tour.colatour.com.tw/itinerary?TourCode=ELB080309CI6&TourDate=2026/08/03"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center bg-[#7C8B99] text-oat font-bold tracking-widest text-xs rounded-xl py-3 shadow-[0_4px_10px_-4px_rgba(124,139,153,0.6)] active:scale-95 transition-transform"
+          >
+            查看可樂旅遊官方行程頁 →
+          </a>
+          <p className="text-[0.62rem] text-gray-400">唯讀參考，實際時間與內容以官網公布為準</p>
+        </div>
+      </section>
+
       {/* Flight Info */}
       <section className="border-t border-[#D6D0C4] pt-6">
         <h3 className="text-sm font-bold text-[#8A819C] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
