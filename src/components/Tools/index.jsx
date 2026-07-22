@@ -66,11 +66,11 @@ export default function Tools() {
         </h3>
         <div className="text-sm text-[#4A4A43] space-y-4">
           <div className="bg-sage/10 border border-sage/30 rounded-xl px-4 py-3.5">
-            <p className="text-[0.75rem] font-bold text-[#6F8172] mb-1">✓ Vanessa 已核准</p>
-            <p className="text-[0.7rem] text-[#6B685C] leading-relaxed">ETA 已綁定護照（末碼 0660），有效期至 2028/07/22。入境時直接刷護照即可，不需出示核准信。</p>
+            <p className="text-[0.75rem] font-bold text-[#6F8172] mb-1">✓ Vanessa、燕子皆已核准</p>
+            <p className="text-[0.7rem] text-[#6B685C] leading-relaxed">ETA 已綁定護照，有效期至 2028/07/22。入境時直接刷護照即可，不需出示核准信。</p>
           </div>
           <p className="text-[0.75rem] text-[#918A7C] leading-relaxed">
-            英國自 2025 年起要求台灣旅客申請 <span className="font-bold text-[#6F8172]">ETA（Electronic Travel Authorisation）</span>才能入境，<span className="font-bold text-[#6F8172]">每人都要各自申請</span>。燕子的核准信請自行確認 email 是否已收到（跟 Vanessa 不同信箱時我這邊查不到）。
+            英國自 2025 年起要求台灣旅客申請 <span className="font-bold text-[#6F8172]">ETA（Electronic Travel Authorisation）</span>才能入境，<span className="font-bold text-[#6F8172]">每人都要各自申請</span>。
           </p>
           <a
             href="https://www.gov.uk/eta"
