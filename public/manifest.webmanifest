@@ -1,0 +1,16 @@
+{
+  "name": "英國跟團行 2026",
+  "short_name": "英國跟團行",
+  "description": "2026/08/03–08/11 英國跟團旅遊行程整理",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#E9E5DE",
+  "theme_color": "#6F8172",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
