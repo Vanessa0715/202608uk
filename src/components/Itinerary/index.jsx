@@ -1,45 +1,74 @@
 import { useState, useEffect } from 'react'
+import { BedDouble } from 'lucide-react'
 import { ref, onValue, push, set, remove } from 'firebase/database'
 import { db } from '../../firebase'
+import { parseArticles } from '../../utils/articles'
 
-const DAY_DATA = [
-  { week: 'MON', date: '08/03', subtitle: '倫敦抵達', desc: '飛越半個地球，降落不列顛',
-    image: `${import.meta.env.BASE_URL}images/day1.jpg`,
-    lat: 51.47, lon: -0.4543 },
-  { week: 'TUE', date: '08/04', subtitle: '劍橋大學城', desc: '康河畔的學術詩篇',
-    image: `${import.meta.env.BASE_URL}images/day2.jpg`,
-    lat: 52.2053, lon: 0.1218 },
-  { week: 'WED', date: '08/05', subtitle: '湖區・利物浦', desc: '彼得兔的湖光與披頭四的搖滾',
-    image: `${import.meta.env.BASE_URL}images/day3.jpg`,
-    lat: 54.3701, lon: -2.9078 },
-  { week: 'THU', date: '08/06', subtitle: '契斯特・莎翁故鄉', desc: '都鐸木構屋與文豪足跡',
-    image: `${import.meta.env.BASE_URL}images/day4.jpg`,
-    lat: 52.1917, lon: -1.7083 },
-  { week: 'FRI', date: '08/07', subtitle: '水上柏頓・牛津', desc: '英格蘭鄉間的蜂蜜色小鎮',
-    image: `${import.meta.env.BASE_URL}images/day5.jpg`,
-    lat: 51.752, lon: -1.2577 },
-  { week: 'SAT', date: '08/08', subtitle: '巴斯・巨石陣', desc: '羅馬浴場與史前之謎',
-    image: `${import.meta.env.BASE_URL}images/day6.jpg`,
-    lat: 51.3811, lon: -2.359 },
-  { week: 'SUN', date: '08/09', subtitle: '倫敦市區', desc: '國會、西敏寺與泰晤士河',
-    image: `${import.meta.env.BASE_URL}images/day7.jpg`,
-    lat: 51.5074, lon: -0.1278 },
-  { week: 'MON', date: '08/10', subtitle: '倫敦眼・薰衣草田', desc: '摩天輪上的告別倫敦',
-    image: `${import.meta.env.BASE_URL}images/day8.jpg`,
-    lat: 51.5074, lon: -0.1278 },
-  { week: 'TUE', date: '08/11', subtitle: '返抵國門', desc: '帶著滿滿回憶回家',
-    image: `${import.meta.env.BASE_URL}images/day9.jpg`,
-    lat: 25.0797, lon: 121.2342 },
+// 每晚住宿（index 對應 DAY_DATA），query 用於 Google Maps 導航搜尋
+const HOTELS = [
+  { name: '綠藤輕旅 Lütel Hotel',              query: '綠藤輕旅 Lütel Hotel 桃園' },
+  { name: 'Hilton Heathrow Airport Terminal 5', query: 'Hilton Heathrow Airport Terminal 5' },
+  { name: 'Park Plaza Leeds',                   query: 'Park Plaza Leeds' },
+  { name: 'Hotel Hard Days Night',              query: 'Hotel Hard Days Night Liverpool' },
+  { name: 'Crowne Plaza Stratford upon Avon',   query: 'Crowne Plaza Stratford upon Avon' },
+  { name: 'Courtyard by Marriott Oxford South', query: 'Courtyard by Marriott Oxford South' },
+  { name: 'Novotel London Wembley',             query: 'Novotel London Wembley' },
+  { name: 'Novotel London Wembley',             query: 'Novotel London Wembley' },
+  null, // 8/10 深夜班機返台，無住宿
+  null, // 8/11 返抵國門，行程結束
 ]
 
-const CN_NUMS = ['一', '二', '三', '四', '五', '六', '七', '八', '九']
+// 英國當地時間，每 30 秒更新一次
+function useNowLondon() {
+  const getLondon = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/London' }))
+  const [now, setNow] = useState(getLondon)
+  useEffect(() => {
+    const t = setInterval(() => setNow(getLondon()), 30000)
+    return () => clearInterval(t)
+  }, [])
+  return now
+}
 
-const TAGS = ['景點', '交通', '早餐', '午餐', '晚餐', '點心', '備案', '票券', '住宿']
+const DAY_DATA = [
+  { week: 'SUN', date: '08/02', subtitle: '提前入住・機場周邊', desc: 'Vanessa 與燕子提前一晚入住，隔天搭飯店免費送機接駁',
+    image: `${import.meta.env.BASE_URL}images/day0.jpg`,
+    lat: 25.0797, lon: 121.2342, dayLabel: '提前住宿', badge: 'PRE-NIGHT' },
+  { week: 'MON', date: '08/03', subtitle: '倫敦抵達', desc: '飛越半個地球，降落不列顛',
+    image: `${import.meta.env.BASE_URL}images/day1.jpg`,
+    lat: 51.47, lon: -0.4543, dayLabel: '第一天', badge: 'DAY 1' },
+  { week: 'TUE', date: '08/04', subtitle: '劍橋大學城', desc: '康河畔的學術詩篇',
+    image: `${import.meta.env.BASE_URL}images/day2.jpg`,
+    lat: 52.2053, lon: 0.1218, dayLabel: '第二天', badge: 'DAY 2' },
+  { week: 'WED', date: '08/05', subtitle: '湖區・利物浦', desc: '彼得兔的湖光與披頭四的搖滾',
+    image: `${import.meta.env.BASE_URL}images/day3.jpg`,
+    lat: 54.3701, lon: -2.9078, dayLabel: '第三天', badge: 'DAY 3' },
+  { week: 'THU', date: '08/06', subtitle: '契斯特・莎翁故鄉', desc: '都鐸木構屋與文豪足跡',
+    image: `${import.meta.env.BASE_URL}images/day4.jpg`,
+    lat: 52.1917, lon: -1.7083, dayLabel: '第四天', badge: 'DAY 4' },
+  { week: 'FRI', date: '08/07', subtitle: '水上柏頓・牛津', desc: '英格蘭鄉間的蜂蜜色小鎮',
+    image: `${import.meta.env.BASE_URL}images/day5.jpg`,
+    lat: 51.752, lon: -1.2577, dayLabel: '第五天', badge: 'DAY 5' },
+  { week: 'SAT', date: '08/08', subtitle: '巴斯・巨石陣', desc: '羅馬浴場與史前之謎',
+    image: `${import.meta.env.BASE_URL}images/day6.jpg`,
+    lat: 51.3811, lon: -2.359, dayLabel: '第六天', badge: 'DAY 6' },
+  { week: 'SUN', date: '08/09', subtitle: '倫敦市區', desc: '國會、西敏寺與泰晤士河',
+    image: `${import.meta.env.BASE_URL}images/day7.jpg`,
+    lat: 51.5074, lon: -0.1278, dayLabel: '第七天', badge: 'DAY 7' },
+  { week: 'MON', date: '08/10', subtitle: '倫敦眼・薰衣草田', desc: '摩天輪上的告別倫敦',
+    image: `${import.meta.env.BASE_URL}images/day8.jpg`,
+    lat: 51.5074, lon: -0.1278, dayLabel: '第八天', badge: 'DAY 8' },
+  { week: 'TUE', date: '08/11', subtitle: '返抵國門', desc: '帶著滿滿回憶回家',
+    image: `${import.meta.env.BASE_URL}images/day9.jpg`,
+    lat: 25.0797, lon: 121.2342, dayLabel: '第九天', badge: 'DAY 9' },
+]
+
+const TAGS = ['景點', '交通', '停車', '早餐', '午餐', '晚餐', '點心', '備案', '票券', '住宿']
 
 const getTagStyle = (tag) => {
   const map = {
     景點:     'text-[#7E9384] border-[#7E9384]/40 bg-[#7E9384]/5',
     交通:     'text-[#8C99A3] border-[#8C99A3]/40 bg-[#8C99A3]/5',
+    停車:     'text-[#96896F] border-[#96896F]/40 bg-[#96896F]/5',
     早餐:     'text-[#B08A8B] border-[#B08A8B]/40 bg-[#B08A8B]/5',
     午餐:     'text-[#B08A8B] border-[#B08A8B]/40 bg-[#B08A8B]/5',
     晚餐:     'text-[#B08A8B] border-[#B08A8B]/40 bg-[#B08A8B]/5',
@@ -99,7 +128,7 @@ function WeatherWidget({ lat, lon }) {
 
   if (loading) {
     return (
-      <div className="mx-5 md:mx-0 mb-4 h-20 bg-[#F4F1EB] rounded-sm animate-pulse" />
+      <div className="mx-5 md:mx-0 mb-4 h-20 bg-[#F4F1EB] rounded-xl animate-pulse" />
     )
   }
   if (!data?.hourly || !data?.current_weather) return null
@@ -128,7 +157,7 @@ function WeatherWidget({ lat, lon }) {
       {/* Hourly strip — always visible, tap to toggle detail */}
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex justify-between items-center px-4 py-3 bg-[#F4F1EB] rounded-sm border border-[#DED9CF] active:opacity-80 transition-opacity"
+        className="w-full flex justify-between items-center px-4 py-3 bg-[#F4F1EB] rounded-xl border border-[#DED9CF] active:opacity-80 transition-opacity"
       >
         {slots.map((s, i) => (
           <div key={i} className="flex flex-col items-center gap-1">
@@ -146,7 +175,7 @@ function WeatherWidget({ lat, lon }) {
 
       {/* Expandable outfit guide */}
       {open && (
-        <div className="mt-1.5 flex items-start gap-3 bg-[#F4F1EB] border border-[#DED9CF] rounded-sm px-4 py-3 animate-fade-in">
+        <div className="mt-1.5 flex items-start gap-3 bg-[#F4F1EB] border border-[#DED9CF] rounded-xl px-4 py-3 animate-fade-in">
           <span className="text-2xl mt-0.5 shrink-0">{outfit.icon}</span>
           <div>
             <p className="text-[0.52rem] text-[#A5998A] tracking-[0.2em] uppercase font-bold mb-1">Outfit Guide</p>
@@ -161,6 +190,7 @@ function WeatherWidget({ lat, lon }) {
 const EMPTY_FORM = {
   time: '12:00', title: '', tag: '景點', notes: '',
   mapUrl: '', address: '', phone: '', website: '', reservationNo: '', details: '',
+  articles: '', image: '',
 }
 
 function useItems(day) {
@@ -203,6 +233,7 @@ function itemToForm(item) {
     notes: item.notes || '', mapUrl: item.mapUrl || '', address: item.address || '',
     phone: item.phone || '', website: item.website || '',
     reservationNo: item.reservationNo || '', details: item.details || '',
+    articles: item.articles || '', image: item.image || '',
   }
 }
 
@@ -234,12 +265,34 @@ export default function Itinerary() {
     closeModal()
   }
 
-  const hasNav = viewItem && !editMode && viewItem.id && (viewItem.mapUrl || viewItem.website)
+  const articleLinks = viewItem ? parseArticles(viewItem.articles) : []
+  const hasNav = viewItem && !editMode && viewItem.id && (viewItem.mapUrl || viewItem.website || articleLinks.length > 0)
+
+  // 浮動卡跟著英國當地時間走：檢視的分頁是「今天」時，顯示當前／下一筆行程
+  const nowLondon = useNowLondon()
+  const hhmm = `${String(nowLondon.getHours()).padStart(2, '0')}:${String(nowLondon.getMinutes()).padStart(2, '0')}`
+  const isToday =
+    nowLondon.getFullYear() === 2026 && nowLondon.getMonth() === 7 && nowLondon.getDate() === activeDay + 2
+  let curIdx = 0
+  if (isToday && items.length > 0) {
+    const passed = items.filter(it => (it.time || '00:00') <= hhmm).length
+    curIdx = Math.max(0, passed - 1)
+  }
+  const curItem = items[curIdx]
+  const nextItem = items[curIdx + 1]
+
+  // 「今晚住宿」：行程期間以英國當地日期為準（清晨 6 點前算前一晚），期間外看目前檢視的天
+  let hotelIdx = activeDay
+  if (nowLondon.getFullYear() === 2026 && nowLondon.getMonth() === 7) {
+    const d = nowLondon.getDate() - (nowLondon.getHours() < 6 ? 1 : 0)
+    if (d >= 2 && d <= 11) hotelIdx = d - 2
+  }
+  const hotel = HOTELS[hotelIdx]
 
   return (
     <div>
       {/* Day selector */}
-      <div className="sticky top-[94px] md:top-[72px] z-10 bg-cream flex justify-between md:justify-center md:gap-8 px-4 md:px-6 py-4 border-b border-[#D6D0C4] overflow-x-auto no-scrollbar">
+      <div className="sticky top-[94px] md:top-[72px] z-20 bg-cream flex justify-between md:justify-center md:gap-8 px-4 md:px-6 py-4 border-b border-[#D6D0C4] overflow-x-auto no-scrollbar">
         {DAY_DATA.map((d, i) => (
           <button
             key={i}
@@ -273,10 +326,10 @@ export default function Itinerary() {
             className="font-serif text-[1.1rem] font-bold tracking-widest text-[#43473F]"
             style={{ writingMode: 'vertical-rl', textOrientation: 'upright' }}
           >
-            第{CN_NUMS[activeDay]}天
+            {day.dayLabel}
           </span>
         </div>
-        <div className="relative flex-1 rounded-sm overflow-hidden shadow-sm bg-[#DED9CF]">
+        <div className="relative flex-1 rounded-xl overflow-hidden shadow-sm bg-[#DED9CF]">
           <img
             src={day.image}
             alt={day.subtitle}
@@ -287,7 +340,7 @@ export default function Itinerary() {
           <div className="absolute bottom-4 left-4 right-4 text-white">
             <div className="flex items-center gap-2 mb-1.5">
               <span className="border border-white/60 px-1.5 py-0.5 text-[0.52rem] tracking-widest bg-black/20">
-                DAY {activeDay + 1}
+                {day.badge}
               </span>
               <span className="text-[0.58rem] tracking-widest opacity-90">📍 {day.subtitle}</span>
             </div>
@@ -324,7 +377,7 @@ export default function Itinerary() {
                 </div>
                 <div className="relative w-4 flex justify-center shrink-0">
                   {i < items.length - 1 && (
-                    <div className="absolute top-3 bottom-[-40px] w-0 border-l-[1.5px] border-dotted border-[#AEBBAF]" />
+                    <div className="absolute top-3 bottom-[-40px] w-0 border-l-2 border-dotted border-[#AEBBAF]" />
                   )}
                   <div className="w-[7px] h-[7px] rounded-full bg-sage mt-[9px] z-10 border-2 border-[#E9E5DE] shadow-[0_0_0_1.5px_#CBD2C9] group-hover:scale-125 transition-transform" />
                 </div>
@@ -338,7 +391,7 @@ export default function Itinerary() {
                     </span>
                   )}
                   {item.notes && (
-                    <p className="text-[0.82rem] text-[#6B685C] mt-2 line-clamp-2">{item.notes}</p>
+                    <p className="text-[0.82rem] text-[#6B685C] mt-2 whitespace-pre-line">{item.notes}</p>
                   )}
                 </div>
               </div>
@@ -348,7 +401,7 @@ export default function Itinerary() {
 
         <button
           onClick={openNew}
-          className="w-full py-3 border border-dashed border-[#C4BCAC] text-[#A5998A] rounded-sm text-sm tracking-widest flex items-center justify-center gap-2 hover:bg-[#F4F1EB] transition-colors mt-2"
+          className="w-full py-3 border border-dashed border-[#C4BCAC] text-[#A5998A] rounded-xl text-sm tracking-widest flex items-center justify-center gap-2 hover:bg-[#F4F1EB] transition-colors mt-2"
         >
           + 新增行程
         </button>
@@ -359,42 +412,53 @@ export default function Itinerary() {
       {!loading && items.length > 0 && (
         <div className="fixed bottom-[84px] md:bottom-6 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl px-4 z-20 pointer-events-none">
           <div className="bg-oat/95 backdrop-blur-md border border-[#D6D0C4] rounded-xl shadow-[0_10px_26px_-10px_rgba(60,50,30,0.4)] p-3 flex items-stretch pointer-events-auto">
-            {/* GPS OFF */}
-            <div className="flex flex-col items-center justify-center px-3 border-r border-[#DED9CF] shrink-0">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A5998A" strokeWidth="1.5" className="mb-1">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="22" y1="2" x2="2" y2="22" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              <span className="text-[0.5rem] text-[#A5998A] font-bold tracking-widest leading-none mt-0.5 text-center">GPS<br/>OFF</span>
-            </div>
-            {/* Current event */}
+            {/* 回宿：一鍵導航到今晚住宿 */}
+            {hotel ? (
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(hotel.query)}`}
+                target="_blank"
+                rel="noreferrer"
+                title={`導航到 ${hotel.name}`}
+                className="flex flex-col items-center justify-center px-3 border-r border-[#DED9CF] shrink-0 active:opacity-70 transition-opacity"
+              >
+                <BedDouble size={19} strokeWidth={1.8} className="text-sage mb-1" />
+                <span className="text-[0.5rem] text-sage font-bold tracking-widest leading-none mt-0.5">回宿</span>
+              </a>
+            ) : (
+              <div className="flex flex-col items-center justify-center px-3 border-r border-[#DED9CF] shrink-0">
+                <BedDouble size={19} strokeWidth={1.8} className="text-[#C4BCAC] mb-1" />
+                <span className="text-[0.5rem] text-[#C4BCAC] font-bold tracking-widest leading-none mt-0.5">回程</span>
+              </div>
+            )}
+            {/* Current event（今天時跟著英國當地時間走） */}
             <div
               className="flex-1 px-4 flex flex-col justify-center min-w-0 cursor-pointer active:opacity-70 transition-opacity"
-              onClick={() => openView(items[0])}
+              onClick={() => openView(curItem)}
             >
               <div className="flex items-center gap-2 mb-1">
-                <span className="font-serif text-xl font-bold text-[#43473F] leading-none">{items[0].time || '--:--'}</span>
-                <span className="text-[0.5rem] border border-[#C4BCAC] text-latte px-1.5 py-0.5 rounded tracking-widest shrink-0">行程預覽</span>
+                <span className="font-serif text-xl font-bold text-[#43473F] leading-none">{curItem.time || '--:--'}</span>
+                <span className="text-[0.5rem] border border-[#C4BCAC] text-latte px-1.5 py-0.5 rounded tracking-widest shrink-0">
+                  {isToday ? `現在 UK ${hhmm}` : '行程預覽'}
+                </span>
               </div>
-              <p className="font-serif font-bold text-[#43473F] text-[0.88rem] truncate mb-0.5">{items[0].title}</p>
-              {items[1] && (
+              <p className="font-serif font-bold text-[#43473F] text-[0.88rem] truncate mb-0.5">{curItem.title}</p>
+              {nextItem && (
                 <p className="text-[0.62rem] text-gray-500 truncate flex items-center gap-1">
-                  <span className="text-gray-400">→</span> {items[1].title}
+                  <span className="text-gray-400">→</span> {nextItem.title}
                 </p>
               )}
             </div>
             {/* Next time */}
-            {items[1] && (
+            {nextItem && (
               <div
                 className="flex flex-col items-center justify-center px-3 border-l border-[#DED9CF] shrink-0 min-w-[64px] cursor-pointer active:opacity-70 transition-opacity"
-                onClick={() => openView(items[1])}
+                onClick={() => openView(nextItem)}
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B685C" strokeWidth="2" className="mb-1">
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
-                <span className="font-serif font-bold text-[#43473F] text-base leading-none">{items[1].time || '--:--'}</span>
+                <span className="font-serif font-bold text-[#43473F] text-base leading-none">{nextItem.time || '--:--'}</span>
                 <span className="text-[0.5rem] text-gray-500 tracking-widest mt-1">下個時間</span>
               </div>
             )}
@@ -444,7 +508,22 @@ export default function Itinerary() {
 
             {/* View mode */}
             {!editMode && viewItem.id && (
-              <div className={`flex-1 overflow-y-auto hide-scrollbar px-6 py-8 ${hasNav ? 'pb-40' : 'pb-10'}`}>
+              <div
+                className="flex-1 overflow-y-auto hide-scrollbar px-6 py-8"
+                style={{
+                  paddingBottom: hasNav
+                    ? `${((viewItem.mapUrl ? 1 : 0) + (viewItem.website ? 1 : 0) + articleLinks.length) * 3.6 + 3}rem`
+                    : '2.5rem',
+                }}
+              >
+                {viewItem.image && (
+                  <img
+                    src={viewItem.image}
+                    alt={viewItem.title}
+                    className="-mx-6 -mt-8 mb-6 w-[calc(100%+3rem)] h-44 md:h-52 object-cover"
+                    onError={e => { e.target.style.display = 'none' }}
+                  />
+                )}
                 <h2 className="font-serif text-[1.6rem] font-bold text-[#43473F] mb-3 leading-snug">
                   {viewItem.title}
                 </h2>
@@ -457,7 +536,7 @@ export default function Itinerary() {
                 )}
 
                 {viewItem.reservationNo && (
-                  <div className="mb-8 bg-[#F4F1EB] border border-[#DED9CF] p-5 rounded-sm shadow-sm relative overflow-hidden">
+                  <div className="mb-8 bg-[#F4F1EB] border border-[#DED9CF] p-5 rounded-xl shadow-sm relative overflow-hidden">
                     <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#C4BCAC]" />
                     <p className="text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase font-bold mb-2">Reservation</p>
                     <p className="font-serif font-bold text-lg text-[#43473F]">{viewItem.title}</p>
@@ -470,12 +549,12 @@ export default function Itinerary() {
                 )}
 
                 {viewItem.tag === '住宿' && (
-                  <div className="mb-8 bg-white border border-gray-100 p-4 rounded-sm shadow-sm">
+                  <div className="mb-8 bg-white border border-gray-100 p-4 rounded-xl shadow-sm">
                     <p className="text-[0.58rem] text-[#AD8B76] tracking-[0.2em] uppercase font-bold mb-3">住宿憑證（Vouchers）</p>
                     <p className="text-[0.78rem] text-gray-400 text-center py-3 italic">尚未上傳憑證</p>
                     <button
                       onClick={() => alert('PDF 上傳功能即將推出，請先將訂房確認信儲存於手機相簿 🙏')}
-                      className="w-full mt-1 py-2.5 border border-dashed border-[#C4BCAC] text-[#A5998A] rounded-sm text-[0.75rem] tracking-widest hover:bg-[#F4F1EB] transition-colors"
+                      className="w-full mt-1 py-2.5 border border-dashed border-[#C4BCAC] text-[#A5998A] rounded-xl text-[0.75rem] tracking-widest hover:bg-[#F4F1EB] transition-colors"
                     >
                       ＋ 上傳 PDF
                     </button>
@@ -491,7 +570,7 @@ export default function Itinerary() {
                 )}
 
                 {viewItem.phone && (
-                  <div className="mb-6 bg-white border border-gray-100 p-4 rounded-sm shadow-sm flex items-center gap-4">
+                  <div className="mb-6 bg-white border border-gray-100 p-4 rounded-xl shadow-sm flex items-center gap-4">
                     <span className="text-[#A5998A] text-xl">📞</span>
                     <div>
                       <p className="text-[0.55rem] text-[#A5998A] tracking-[0.2em] uppercase mb-0.5 font-bold">Phone / GPS</p>
@@ -501,7 +580,7 @@ export default function Itinerary() {
                 )}
 
                 {viewItem.notes && (
-                  <p className="text-[0.9rem] text-[#6B685C] leading-relaxed mb-6">{viewItem.notes}</p>
+                  <p className="text-[0.9rem] text-[#6B685C] leading-relaxed mb-6 whitespace-pre-line">{viewItem.notes}</p>
                 )}
 
                 {viewItem.details && (
@@ -555,12 +634,13 @@ export default function Itinerary() {
                 </div>
 
                 <div>
-                  <label className="block text-[0.58rem] text-[#6F8172] tracking-[0.2em] uppercase mb-1 font-bold">列表簡介</label>
-                  <input
+                  <label className="block text-[0.58rem] text-[#6F8172] tracking-[0.2em] uppercase mb-1 font-bold">列表簡介（可換行）</label>
+                  <textarea
+                    rows={2}
                     value={form.notes}
                     onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
-                    placeholder="顯示在時間軸上的一行說明"
-                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] bg-transparent text-sm transition-colors"
+                    placeholder="顯示在時間軸上的說明"
+                    className="w-full border border-gray-300 p-3 rounded-md outline-none focus:border-[#6F8172] bg-transparent text-sm resize-none transition-colors"
                   />
                 </div>
 
@@ -582,6 +662,16 @@ export default function Itinerary() {
                     value={form.mapUrl}
                     onChange={e => setForm(f => ({ ...f, mapUrl: e.target.value }))}
                     placeholder="https://maps.app.goo.gl/..."
+                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] bg-transparent text-sm transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">圖片網址（選填）</label>
+                  <input
+                    value={form.image}
+                    onChange={e => setForm(f => ({ ...f, image: e.target.value }))}
+                    placeholder="貼景點照片網址，顯示在彈窗上方"
                     className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] bg-transparent text-sm transition-colors"
                   />
                 </div>
@@ -614,6 +704,17 @@ export default function Itinerary() {
                     onChange={e => setForm(f => ({ ...f, website: e.target.value }))}
                     placeholder="https://..."
                     className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] bg-transparent text-sm transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">參考文章（一行一篇：標題 | 網址）</label>
+                  <textarea
+                    rows={3}
+                    value={form.articles}
+                    onChange={e => setForm(f => ({ ...f, articles: e.target.value }))}
+                    placeholder={'英國自駕注意事項 | https://...\n只貼網址也可以'}
+                    className="w-full border border-gray-300 p-3 rounded-md outline-none focus:border-[#6F8172] bg-transparent text-sm resize-none transition-colors"
                   />
                 </div>
 
@@ -656,6 +757,17 @@ export default function Itinerary() {
                     🌐 官方網站
                   </a>
                 )}
+                {articleLinks.map((a, i) => (
+                  <a
+                    key={i}
+                    href={a.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block w-full bg-white border border-[#AD8B76] text-[#8A6A4C] py-3 rounded text-center text-sm font-bold shadow-sm active:opacity-80 transition-opacity truncate px-4"
+                  >
+                    📖 {a.title}
+                  </a>
+                ))}
               </div>
             )}
 
@@ -667,14 +779,14 @@ export default function Itinerary() {
               >
                 <button
                   onClick={closeModal}
-                  className="flex-1 py-3.5 bg-[#F4F1EB] text-gray-500 rounded-sm text-xs tracking-widest font-bold uppercase hover:bg-gray-200 transition-colors"
+                  className="flex-1 py-3.5 bg-[#F4F1EB] text-gray-500 rounded-xl text-xs tracking-widest font-bold uppercase hover:bg-gray-200 transition-colors"
                 >
                   取消
                 </button>
                 <button
                   onClick={handleSave}
                   disabled={!form.title.trim()}
-                  className="flex-1 py-3.5 bg-[#6F8172] text-white rounded-sm text-xs tracking-widest font-bold uppercase disabled:opacity-40 shadow-md active:scale-[0.98] transition-transform"
+                  className="flex-1 py-3.5 bg-[#6F8172] text-white rounded-xl text-xs tracking-widest font-bold uppercase disabled:opacity-40 shadow-md active:scale-[0.98] transition-transform"
                 >
                   儲存
                 </button>

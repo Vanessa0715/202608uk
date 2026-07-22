@@ -10,25 +10,25 @@ export default function Tools() {
         <div className="space-y-4 text-sm text-[#4A4A43]">
           <div className="flex justify-between items-end border-b border-dashed border-[#D6D0C4] pb-3">
             <div>
-              <div className="text-[0.62rem] text-gray-400 mb-0.5">去程 08/03 TPE → LHR（直飛）</div>
-              <div className="font-serif font-bold text-[#43473F] text-base">中華航空 · 航班待確認</div>
+              <div className="text-[0.62rem] text-gray-400 mb-0.5">去程 08/03 08:50 TPE → 16:30 LHR（直飛）</div>
+              <div className="font-serif font-bold text-[#43473F] text-base">中華航空 CI081</div>
             </div>
             <div className="text-right">
-              <div className="font-mono font-bold text-[#43473F]">TBD</div>
+              <div className="font-mono font-bold text-[#43473F]">CI081</div>
               <div className="text-[0.62rem] text-gray-400 mt-0.5">直飛不經停，當晚抵達倫敦</div>
             </div>
           </div>
           <div className="flex justify-between items-end">
             <div>
-              <div className="text-[0.62rem] text-gray-400 mb-0.5">回程 08/10 LHR → TPE（約 13.5 小時）</div>
-              <div className="font-serif font-bold text-[#43473F] text-base">中華航空 · 航班待確認</div>
+              <div className="text-[0.62rem] text-gray-400 mb-0.5">回程 08/10 21:10 LHR → 18:05 TPE（約 13.5 小時）</div>
+              <div className="font-serif font-bold text-[#43473F] text-base">中華航空 CI082</div>
             </div>
             <div className="text-right">
-              <div className="font-mono font-bold text-[#43473F]">TBD</div>
+              <div className="font-mono font-bold text-[#43473F]">CI082</div>
               <div className="text-[0.62rem] text-gray-400 mt-0.5">08/11 抵達桃園</div>
             </div>
           </div>
-          <p className="text-[0.68rem] text-gray-400 pt-1">※ 旅行社尚未公布確切航班編號與時間，收到電子機票後請更新此區塊。</p>
+          <p className="text-[0.68rem] text-gray-400 pt-1">※ 時間為班機表訂時刻，實際登機時間請以電子機票為準。</p>
         </div>
       </section>
 
@@ -39,6 +39,7 @@ export default function Tools() {
         </h3>
         <ul className="space-y-4 text-sm">
           {[
+            { date: '08/02', city: '桃園機場周邊', name: '綠藤輕旅 Lütel Hotel（提前入住）' },
             { date: '08/03', city: '倫敦希斯洛', name: 'Hilton Heathrow Airport Terminal 5' },
             { date: '08/04', city: '利茲', name: 'Park Plaza Leeds' },
             { date: '08/05', city: '利物浦', name: 'Hotel Hard Days Night' },
@@ -56,6 +57,57 @@ export default function Tools() {
           ))}
         </ul>
         <p className="text-[0.68rem] text-gray-400 mt-3">※ 飯店可能因客滿改為「同級」飯店，完整候補清單請見「行程」頁各日住宿卡片。</p>
+      </section>
+
+      {/* Pre-trip: ETA */}
+      <section className="border-t border-[#D6D0C4] pt-6 md:col-span-2">
+        <h3 className="text-sm font-bold text-[#6F8172] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
+          ✦ 行前準備 · UK ETA 電子入境許可
+        </h3>
+        <div className="text-sm text-[#4A4A43] space-y-4">
+          <div className="bg-sage/10 border border-sage/30 rounded-xl px-4 py-3.5">
+            <p className="text-[0.75rem] font-bold text-[#6F8172] mb-1">✓ Vanessa 已核准</p>
+            <p className="text-[0.7rem] text-[#6B685C] leading-relaxed">ETA 已綁定護照（末碼 0660），有效期至 2028/07/22。入境時直接刷護照即可，不需出示核准信。</p>
+          </div>
+          <p className="text-[0.75rem] text-[#918A7C] leading-relaxed">
+            英國自 2025 年起要求台灣旅客申請 <span className="font-bold text-[#6F8172]">ETA（Electronic Travel Authorisation）</span>才能入境，<span className="font-bold text-[#6F8172]">每人都要各自申請</span>。燕子的核准信請自行確認 email 是否已收到（跟 Vanessa 不同信箱時我這邊查不到）。
+          </p>
+          <a
+            href="https://www.gov.uk/eta"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center bg-sage text-oat font-bold tracking-widest text-xs rounded-xl py-3 shadow-[0_4px_10px_-4px_rgba(111,129,114,0.6)] active:scale-95 transition-transform"
+          >
+            查詢 ETA 有效期 →
+          </a>
+        </div>
+      </section>
+
+      {/* Pre-trip: GHIC / 旅平險 */}
+      <section className="border-t border-[#D6D0C4] pt-6 md:col-span-2">
+        <h3 className="text-sm font-bold text-[#B09455] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
+          ✦ 行前準備 · GHIC／旅平險
+        </h3>
+        <div className="text-sm text-[#4A4A43] space-y-4">
+          <p className="text-[0.75rem] text-[#918A7C] leading-relaxed">
+            台灣旅客不適用英國 GHIC（僅英國／歐盟居民可申請），出國前務必<span className="font-bold text-[#B09455]">另外投保旅遊平安險與海外突發疾病醫療險</span>，並確認保額涵蓋歐洲緊急後送。
+          </p>
+          <ol className="space-y-3">
+            {[
+              { step: '1', text: '出發前確認保單涵蓋範圍：意外身故／海外突發疾病／緊急醫療後送' },
+              { step: '2', text: '保單 PDF 與保險公司海外急難救助專線存進手機相簿與聯絡人' },
+              { step: '3', text: '若隨身攜帶處方藥，建議準備英文診斷證明或藥品說明' },
+            ].map(({ step, text }) => (
+              <li key={step} className="flex items-start gap-3 border-b border-dashed border-[#D6D0C4] pb-3 last:border-0 last:pb-0">
+                <span className="w-5 h-5 rounded-full bg-[#B09455]/15 text-[#B09455] text-[0.62rem] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  {step}
+                </span>
+                <span className="leading-relaxed">{text}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="text-[0.62rem] text-gray-400 text-center">投保與保單資訊請自行更新此區塊</p>
+        </div>
       </section>
 
       {/* Emergency */}

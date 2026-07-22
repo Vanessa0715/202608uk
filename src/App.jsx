@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { CalendarDays, Wallet, Luggage, MapPin, Settings, DatabaseZap } from 'lucide-react'
+import { CalendarDays, Luggage, Sparkles, Settings, DatabaseZap } from 'lucide-react'
 import Itinerary from './components/Itinerary'
-import Budget from './components/Budget'
 import Packing from './components/Packing'
 import Spots from './components/Spots'
 import Tools from './components/Tools'
@@ -9,9 +8,8 @@ import Seed from './components/Seed'
 
 const TABS = [
   { id: 'itinerary', label: '行程', Icon: CalendarDays },
-  { id: 'budget',    label: '預算', Icon: Wallet },
-  { id: 'packing',   label: '打包', Icon: Luggage },
-  { id: 'spots',     label: '景點', Icon: MapPin },
+  { id: 'packing',   label: '行李', Icon: Luggage },
+  { id: 'spots',     label: '願望', Icon: Sparkles },
   { id: 'tools',     label: '工具', Icon: Settings },
   // TODO: Firebase 初始化完成後刪除這個 tab（連同 App.jsx 的 import/TABS/tab==='seed' 三處與 src/components/Seed/）
   { id: 'seed',      label: '初始化', Icon: DatabaseZap },
@@ -36,7 +34,7 @@ export default function App() {
             🇬🇧 英國跟團行
           </h1>
           <span className="mt-1 md:mt-0 border border-[#D6D0C4] bg-oat rounded-full px-2.5 py-0.5 text-[0.55rem] text-[#918A7C] tracking-widest shadow-sm">
-            2026/08/03–08/11 · 可樂旅遊
+            2026/08/02–08/11 · 可樂旅遊
           </span>
         </div>
         {/* Desktop nav */}
@@ -61,7 +59,6 @@ export default function App() {
       {/* Main content */}
       <main>
         {tab === 'itinerary' && <Itinerary />}
-        {tab === 'budget'    && <Budget />}
         {tab === 'packing'   && <Packing />}
         {tab === 'spots'     && <Spots />}
         {tab === 'tools'     && <Tools />}
