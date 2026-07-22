@@ -7,9 +7,9 @@ export default function Tools() {
         <h3 className="text-sm font-bold text-[#7C8B99] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
           ✦ 旅行社官方行程
         </h3>
-        <div className="text-sm text-[#4A4A43] space-y-3">
+        <div className="text-sm text-[#3D434A] space-y-3">
           <div>
-            <div className="font-serif font-bold text-[#43473F] text-base leading-snug">紫愛英國、早鳥省3000雙名校雙遊船、倫敦眼摩天輪、史前巨石彼得兔、披頭四主題飯店九日</div>
+            <div className="font-serif font-bold text-[#3D434A] text-base leading-snug">紫愛英國、早鳥省3000雙名校雙遊船、倫敦眼摩天輪、史前巨石彼得兔、披頭四主題飯店九日</div>
             <div className="text-[0.62rem] text-gray-400 mt-1">可樂旅遊 · Tour Code ELB080309CI6 · 2026/08/03–08/11</div>
           </div>
           <a
@@ -29,24 +29,24 @@ export default function Tools() {
         <h3 className="text-sm font-bold text-[#8A819C] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
           ✦ Flight Info
         </h3>
-        <div className="space-y-4 text-sm text-[#4A4A43]">
+        <div className="space-y-4 text-sm text-[#3D434A]">
           <div className="flex justify-between items-end border-b border-dashed border-[#D6D0C4] pb-3">
             <div>
               <div className="text-[0.62rem] text-gray-400 mb-0.5">去程 08/03 08:50 TPE → 16:30 LHR（直飛）</div>
-              <div className="font-serif font-bold text-[#43473F] text-base">中華航空 CI081</div>
+              <div className="font-serif font-bold text-[#3D434A] text-base">中華航空 CI081</div>
             </div>
             <div className="text-right">
-              <div className="font-mono font-bold text-[#43473F]">CI081</div>
+              <div className="font-mono font-bold text-[#3D434A]">CI081</div>
               <div className="text-[0.62rem] text-gray-400 mt-0.5">直飛不經停，當晚抵達倫敦</div>
             </div>
           </div>
           <div className="flex justify-between items-end">
             <div>
               <div className="text-[0.62rem] text-gray-400 mb-0.5">回程 08/10 21:10 LHR → 18:05 TPE（約 13.5 小時）</div>
-              <div className="font-serif font-bold text-[#43473F] text-base">中華航空 CI082</div>
+              <div className="font-serif font-bold text-[#3D434A] text-base">中華航空 CI082</div>
             </div>
             <div className="text-right">
-              <div className="font-mono font-bold text-[#43473F]">CI082</div>
+              <div className="font-mono font-bold text-[#3D434A]">CI082</div>
               <div className="text-[0.62rem] text-gray-400 mt-0.5">08/11 抵達桃園</div>
             </div>
           </div>
@@ -56,7 +56,7 @@ export default function Tools() {
 
       {/* Accommodation */}
       <section className="border-t border-[#D6D0C4] pt-6">
-        <h3 className="text-sm font-bold text-[#AD8B76] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
+        <h3 className="text-sm font-bold text-[#A2503F] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
           ✦ Accommodation
         </h3>
         <ul className="space-y-4 text-sm">
@@ -72,9 +72,9 @@ export default function Tools() {
             <li key={date} className="flex justify-between items-start border-b border-dashed border-gray-100 pb-3 last:border-0 last:pb-0">
               <div>
                 <div className="text-[0.62rem] text-gray-400">{date} {city}</div>
-                <div className="font-serif font-bold text-[#43473F] mt-0.5">{name}</div>
+                <div className="font-serif font-bold text-[#3D434A] mt-0.5">{name}</div>
               </div>
-              <span className="text-[0.55rem] border border-[#AD8B76]/50 text-[#AD8B76] px-1.5 py-0.5 rounded-sm tracking-widest shrink-0 ml-2 mt-0.5">宿</span>
+              <span className="text-[0.55rem] border border-[#A2503F]/50 text-[#A2503F] px-1.5 py-0.5 rounded-sm tracking-widest shrink-0 ml-2 mt-0.5">宿</span>
             </li>
           ))}
         </ul>
@@ -83,22 +83,22 @@ export default function Tools() {
 
       {/* Pre-trip: ETA */}
       <section className="border-t border-[#D6D0C4] pt-6 md:col-span-2">
-        <h3 className="text-sm font-bold text-[#6F8172] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
+        <h3 className="text-sm font-bold text-[#4E6478] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
           ✦ 行前準備 · UK ETA 電子入境許可
         </h3>
-        <div className="text-sm text-[#4A4A43] space-y-4">
+        <div className="text-sm text-[#3D434A] space-y-4">
           <div className="bg-sage/10 border border-sage/30 rounded-xl px-4 py-3.5">
-            <p className="text-[0.75rem] font-bold text-[#6F8172] mb-1">✓ Vanessa、燕子皆已核准</p>
-            <p className="text-[0.7rem] text-[#6B685C] leading-relaxed">ETA 已綁定護照，有效期至 2028/07/22。入境時直接刷護照即可，不需出示核准信。</p>
+            <p className="text-[0.75rem] font-bold text-[#4E6478] mb-1">✓ Vanessa、燕子皆已核准</p>
+            <p className="text-[0.7rem] text-[#6E747B] leading-relaxed">ETA 已綁定護照，有效期至 2028/07/22。入境時直接刷護照即可，不需出示核准信。</p>
           </div>
-          <p className="text-[0.75rem] text-[#918A7C] leading-relaxed">
-            英國自 2025 年起要求台灣旅客申請 <span className="font-bold text-[#6F8172]">ETA（Electronic Travel Authorisation）</span>才能入境，<span className="font-bold text-[#6F8172]">每人都要各自申請</span>。
+          <p className="text-[0.75rem] text-[#838B93] leading-relaxed">
+            英國自 2025 年起要求台灣旅客申請 <span className="font-bold text-[#4E6478]">ETA（Electronic Travel Authorisation）</span>才能入境，<span className="font-bold text-[#4E6478]">每人都要各自申請</span>。
           </p>
           <a
             href="https://www.gov.uk/eta"
             target="_blank"
             rel="noopener noreferrer"
-            className="block text-center bg-sage text-oat font-bold tracking-widest text-xs rounded-xl py-3 shadow-[0_4px_10px_-4px_rgba(111,129,114,0.6)] active:scale-95 transition-transform"
+            className="block text-center bg-sage text-oat font-bold tracking-widest text-xs rounded-xl py-3 shadow-[0_4px_10px_-4px_rgba(78,100,120,0.6)] active:scale-95 transition-transform"
           >
             查詢 ETA 有效期 →
           </a>
@@ -110,8 +110,8 @@ export default function Tools() {
         <h3 className="text-sm font-bold text-[#B09455] tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
           ✦ 行前準備 · GHIC／旅平險
         </h3>
-        <div className="text-sm text-[#4A4A43] space-y-4">
-          <p className="text-[0.75rem] text-[#918A7C] leading-relaxed">
+        <div className="text-sm text-[#3D434A] space-y-4">
+          <p className="text-[0.75rem] text-[#838B93] leading-relaxed">
             台灣旅客不適用英國 GHIC（僅英國／歐盟居民可申請），出國前務必<span className="font-bold text-[#B09455]">另外投保旅遊平安險與海外突發疾病醫療險</span>，並確認保額涵蓋歐洲緊急後送。
           </p>
           <ol className="space-y-3">

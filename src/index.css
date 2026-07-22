@@ -2,13 +2,13 @@
 @import "tailwindcss";
 
 @theme {
-  /* 「英倫牧歌」色票，沿用 nagoya 專案的莫蘭迪配色架構 */
-  --color-sage: #6F8172;    /* 鼠尾草綠 · 主色 */
-  --color-mist: #AEBBAF;    /* 霧綠 · 線條 */
-  --color-latte: #AD8B76;   /* 奶茶棕 · 點綴 */
-  --color-cream: #E9E5DE;   /* 暖灰米 · 底色 */
-  --color-oat: #F4F1EB;     /* 燕麥白 · 卡片 */
-  --color-ink: #4A4A43;     /* 暖灰墨 · 文字 */
+  /* 「英倫紳士」色票，沿用 nagoya 專案的莫蘭迪配色架構、換成藏青＋磚紅 */
+  --color-sage: #4E6478;    /* 藏青霧藍 · 主色 */
+  --color-mist: #A7B2BE;    /* 霧灰藍 · 線條 */
+  --color-latte: #A2503F;   /* 電話亭磚紅 · 點綴 */
+  --color-cream: #E3E7EB;   /* 冷灰藍 · 底色 */
+  --color-oat: #F2F4F6;     /* 霧白 · 卡片 */
+  --color-ink: #3D434A;     /* 墨藍灰 · 文字 */
   --font-sans: 'Noto Sans TC', system-ui, sans-serif;
 }
 
@@ -17,7 +17,7 @@
 }
 
 body {
-  background-color: #E9E5DE;
+  background-color: #E3E7EB;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -52,8 +52,8 @@ body {
   position: absolute;
   right: 8px;
   bottom: -6px;
-  border: 1px solid #AD8B76;
-  color: #AD8B76;
+  border: 1px solid #A2503F;
+  color: #A2503F;
   transform: rotate(-5deg);
   padding: 2px 6px;
   font-size: 0.62rem;

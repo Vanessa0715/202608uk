@@ -72,6 +72,8 @@ const DAY_DATA = [
     lat: 25.0797, lon: 121.2342, dayLabel: '第九天', badge: 'DAY 9' },
 ]
 
+const WEEK_CN = { SUN: '日', MON: '一', TUE: '二', WED: '三', THU: '四', FRI: '五', SAT: '六' }
+
 const TAGS = ['景點', '交通', '停車', '早餐', '午餐', '晚餐', '點心', '備案', '票券', '住宿']
 
 const getTagStyle = (tag) => {
@@ -138,7 +140,7 @@ function WeatherWidget({ lat, lon }) {
 
   if (loading) {
     return (
-      <div className="mx-5 md:mx-0 mb-4 h-20 bg-[#F4F1EC] rounded-xl animate-pulse" />
+      <div className="mx-5 md:mx-0 mb-4 h-20 bg-[#F2F4F6] rounded-xl animate-pulse" />
     )
   }
   if (!data?.hourly || !data?.current_weather) return null
@@ -167,7 +169,7 @@ function WeatherWidget({ lat, lon }) {
       {/* Hourly strip — always visible, tap to toggle detail */}
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex justify-between items-center px-4 py-3 bg-[#F4F1EC] rounded-xl border border-[#D9DBDC] active:opacity-80 transition-opacity"
+        className="w-full flex justify-between items-center px-4 py-3 bg-[#F2F4F6] rounded-xl border border-[#D9DBDC] active:opacity-80 transition-opacity"
       >
         {slots.map((s, i) => (
           <div key={i} className="flex flex-col items-center gap-1">
@@ -185,7 +187,7 @@ function WeatherWidget({ lat, lon }) {
 
       {/* Expandable outfit guide */}
       {open && (
-        <div className="mt-1.5 flex items-start gap-3 bg-[#F4F1EC] border border-[#D9DBDC] rounded-xl px-4 py-3 animate-fade-in">
+        <div className="mt-1.5 flex items-start gap-3 bg-[#F2F4F6] border border-[#D9DBDC] rounded-xl px-4 py-3 animate-fade-in">
           <span className="text-2xl mt-0.5 shrink-0">{outfit.icon}</span>
           <div>
             <p className="text-[0.52rem] text-[#9AA1AA] tracking-[0.2em] uppercase font-bold mb-1">Outfit Guide</p>
@@ -302,28 +304,27 @@ export default function Itinerary() {
   return (
     <div>
       {/* Day selector */}
-      <div className="sticky top-[94px] md:top-[72px] z-20 bg-cream flex justify-between md:justify-center md:gap-8 px-4 md:px-6 py-4 border-b border-[#D6D0C4] overflow-x-auto no-scrollbar">
-        {DAY_DATA.map((d, i) => (
-          <button
-            key={i}
-            onClick={() => setActiveDay(i)}
-            className="flex flex-col items-center w-10 relative shrink-0"
-          >
-            <span className={`text-[0.62rem] tracking-wider mb-1 transition-colors ${
-              activeDay === i ? 'text-[#3D434A] font-semibold' : 'text-gray-400'
-            }`}>
-              {d.week}
-            </span>
-            <span className={`text-xl leading-none transition-all ${
-              activeDay === i ? 'font-bold text-[#3D434A] scale-110' : 'text-gray-400 font-medium'
-            }`}>
-              {d.date.split('/')[1]}
-            </span>
-            {activeDay === i && (
-              <div className="absolute -bottom-3 w-1 h-1 bg-[#4E6478] rounded-full" />
-            )}
-          </button>
-        ))}
+      <div className="sticky top-[94px] md:top-[72px] z-20 bg-cream border-b border-[#D9DBDC]">
+        <div className="flex gap-1.5 md:gap-2 md:justify-center px-4 md:px-6 py-3 overflow-x-auto no-scrollbar">
+          {DAY_DATA.map((d, i) => (
+            <button
+              key={i}
+              onClick={() => setActiveDay(i)}
+              className={`flex flex-col items-center w-11 shrink-0 rounded-xl py-1.5 transition-all active:scale-95 ${
+                activeDay === i
+                  ? 'bg-sage text-oat shadow-[0_4px_10px_-4px_rgba(78,100,120,0.55)]'
+                  : 'text-[#9098A0]'
+              }`}
+            >
+              <span className="text-[0.6rem] tracking-wider leading-tight">
+                {d.date.split('/')[1].replace(/^0/, '')}
+              </span>
+              <span className={`text-sm leading-tight ${activeDay === i ? 'font-bold' : 'font-medium'}`}>
+                {WEEK_CN[d.week]}
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Desktop: two-column layout (hero + weather | timeline) */}
@@ -389,7 +390,7 @@ export default function Itinerary() {
                   {i < items.length - 1 && (
                     <div className="absolute top-3 bottom-[-40px] w-0 border-l-2 border-dotted border-[#A7B2BE]" />
                   )}
-                  <div className="w-[7px] h-[7px] rounded-full bg-sage mt-[9px] z-10 border-2 border-[#E7E4DE] shadow-[0_0_0_1.5px_#C7CDD3] group-hover:scale-125 transition-transform" />
+                  <div className="w-[7px] h-[7px] rounded-full bg-sage mt-[9px] z-10 border-2 border-[#E3E7EB] shadow-[0_0_0_1.5px_#C7CDD3] group-hover:scale-125 transition-transform" />
                 </div>
                 <div className="flex-1 pl-4 pb-2">
                   <h4 className="font-serif text-[1.15rem] font-bold text-[#3D434A] leading-tight mb-2 tracking-wide">
@@ -411,7 +412,7 @@ export default function Itinerary() {
 
         <button
           onClick={openNew}
-          className="w-full py-3 border border-dashed border-[#C2C6CB] text-[#9AA1AA] rounded-xl text-sm tracking-widest flex items-center justify-center gap-2 hover:bg-[#F4F1EC] transition-colors mt-2"
+          className="w-full py-3 border border-dashed border-[#C2C6CB] text-[#9AA1AA] rounded-xl text-sm tracking-widest flex items-center justify-center gap-2 hover:bg-[#F2F4F6] transition-colors mt-2"
         >
           + 新增行程
         </button>
@@ -546,7 +547,7 @@ export default function Itinerary() {
                 )}
 
                 {viewItem.reservationNo && (
-                  <div className="mb-8 bg-[#F4F1EC] border border-[#D9DBDC] p-5 rounded-xl shadow-sm relative overflow-hidden">
+                  <div className="mb-8 bg-[#F2F4F6] border border-[#D9DBDC] p-5 rounded-xl shadow-sm relative overflow-hidden">
                     <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#C2C6CB]" />
                     <p className="text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase font-bold mb-2">Reservation</p>
                     <p className="font-serif font-bold text-lg text-[#3D434A]">{viewItem.title}</p>
@@ -564,7 +565,7 @@ export default function Itinerary() {
                     <p className="text-[0.78rem] text-gray-400 text-center py-3 italic">尚未上傳憑證</p>
                     <button
                       onClick={() => alert('PDF 上傳功能即將推出，請先將訂房確認信儲存於手機相簿 🙏')}
-                      className="w-full mt-1 py-2.5 border border-dashed border-[#C2C6CB] text-[#9AA1AA] rounded-xl text-[0.75rem] tracking-widest hover:bg-[#F4F1EC] transition-colors"
+                      className="w-full mt-1 py-2.5 border border-dashed border-[#C2C6CB] text-[#9AA1AA] rounded-xl text-[0.75rem] tracking-widest hover:bg-[#F2F4F6] transition-colors"
                     >
                       ＋ 上傳 PDF
                     </button>
@@ -789,7 +790,7 @@ export default function Itinerary() {
               >
                 <button
                   onClick={closeModal}
-                  className="flex-1 py-3.5 bg-[#F4F1EC] text-gray-500 rounded-xl text-xs tracking-widest font-bold uppercase hover:bg-gray-200 transition-colors"
+                  className="flex-1 py-3.5 bg-[#F2F4F6] text-gray-500 rounded-xl text-xs tracking-widest font-bold uppercase hover:bg-gray-200 transition-colors"
                 >
                   取消
                 </button>
