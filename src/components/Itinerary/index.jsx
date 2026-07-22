@@ -29,6 +29,16 @@ function useNowLondon() {
   return now
 }
 
+// 開啟 App 當下若正處於 8/2～8/11 行程期間，預設帶到英國當地日期對應的那一天；期間外預設回到第一天
+function getDefaultDay() {
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/London' }))
+  if (now.getFullYear() === 2026 && now.getMonth() === 7) {
+    const d = now.getDate()
+    if (d >= 2 && d <= 11) return d - 2
+  }
+  return 0
+}
+
 const DAY_DATA = [
   { week: 'SUN', date: '08/02', subtitle: '提前入住・機場周邊', desc: 'Vanessa 與燕子提前一晚入住，隔天搭飯店免費送機接駁',
     image: `${import.meta.env.BASE_URL}images/day0.jpg`,
@@ -73,7 +83,7 @@ const getTagStyle = (tag) => {
     午餐:     'text-[#B08A8B] border-[#B08A8B]/40 bg-[#B08A8B]/5',
     晚餐:     'text-[#B08A8B] border-[#B08A8B]/40 bg-[#B08A8B]/5',
     點心:     'text-[#B08A8B] border-[#B08A8B]/40 bg-[#B08A8B]/5',
-    住宿:     'text-[#AD8B76] border-[#AD8B76]/40 bg-[#AD8B76]/5',
+    住宿:     'text-[#A2503F] border-[#A2503F]/40 bg-[#A2503F]/5',
     票券:     'text-[#8A819C] border-[#8A819C]/40 bg-[#8A819C]/5',
     備案:     'text-[#999] border-[#999]/40 bg-[#999]/5',
   }
@@ -128,7 +138,7 @@ function WeatherWidget({ lat, lon }) {
 
   if (loading) {
     return (
-      <div className="mx-5 md:mx-0 mb-4 h-20 bg-[#F4F1EB] rounded-xl animate-pulse" />
+      <div className="mx-5 md:mx-0 mb-4 h-20 bg-[#F4F1EC] rounded-xl animate-pulse" />
     )
   }
   if (!data?.hourly || !data?.current_weather) return null
@@ -157,15 +167,15 @@ function WeatherWidget({ lat, lon }) {
       {/* Hourly strip — always visible, tap to toggle detail */}
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex justify-between items-center px-4 py-3 bg-[#F4F1EB] rounded-xl border border-[#DED9CF] active:opacity-80 transition-opacity"
+        className="w-full flex justify-between items-center px-4 py-3 bg-[#F4F1EC] rounded-xl border border-[#D9DBDC] active:opacity-80 transition-opacity"
       >
         {slots.map((s, i) => (
           <div key={i} className="flex flex-col items-center gap-1">
-            <span className={`text-[0.58rem] tracking-wider ${i === 0 ? 'text-[#6F8172] font-bold' : 'text-[#A5998A]'}`}>
+            <span className={`text-[0.58rem] tracking-wider ${i === 0 ? 'text-[#4E6478] font-bold' : 'text-[#9AA1AA]'}`}>
               {s.label}
             </span>
             <span className="text-xl leading-none">{s.emoji}</span>
-            <span className={`text-sm font-bold leading-none ${i === 0 ? 'text-[#43473F]' : 'text-[#6B685C]'}`}>
+            <span className={`text-sm font-bold leading-none ${i === 0 ? 'text-[#3D434A]' : 'text-[#6E747B]'}`}>
               {s.temp}°
             </span>
           </div>
@@ -175,11 +185,11 @@ function WeatherWidget({ lat, lon }) {
 
       {/* Expandable outfit guide */}
       {open && (
-        <div className="mt-1.5 flex items-start gap-3 bg-[#F4F1EB] border border-[#DED9CF] rounded-xl px-4 py-3 animate-fade-in">
+        <div className="mt-1.5 flex items-start gap-3 bg-[#F4F1EC] border border-[#D9DBDC] rounded-xl px-4 py-3 animate-fade-in">
           <span className="text-2xl mt-0.5 shrink-0">{outfit.icon}</span>
           <div>
-            <p className="text-[0.52rem] text-[#A5998A] tracking-[0.2em] uppercase font-bold mb-1">Outfit Guide</p>
-            <p className="text-[0.82rem] text-[#6B685C] leading-relaxed">{outfit.text}</p>
+            <p className="text-[0.52rem] text-[#9AA1AA] tracking-[0.2em] uppercase font-bold mb-1">Outfit Guide</p>
+            <p className="text-[0.82rem] text-[#6E747B] leading-relaxed">{outfit.text}</p>
           </div>
         </div>
       )}
@@ -238,7 +248,7 @@ function itemToForm(item) {
 }
 
 export default function Itinerary() {
-  const [activeDay, setActiveDay] = useState(0)
+  const [activeDay, setActiveDay] = useState(getDefaultDay)
   const { items, loading, add, update, del } = useItems(activeDay + 1)
 
   const [viewItem, setViewItem]   = useState(null)  // null = modal closed
@@ -300,17 +310,17 @@ export default function Itinerary() {
             className="flex flex-col items-center w-10 relative shrink-0"
           >
             <span className={`text-[0.62rem] tracking-wider mb-1 transition-colors ${
-              activeDay === i ? 'text-[#43473F] font-semibold' : 'text-gray-400'
+              activeDay === i ? 'text-[#3D434A] font-semibold' : 'text-gray-400'
             }`}>
               {d.week}
             </span>
             <span className={`text-xl leading-none transition-all ${
-              activeDay === i ? 'font-bold text-[#43473F] scale-110' : 'text-gray-400 font-medium'
+              activeDay === i ? 'font-bold text-[#3D434A] scale-110' : 'text-gray-400 font-medium'
             }`}>
               {d.date.split('/')[1]}
             </span>
             {activeDay === i && (
-              <div className="absolute -bottom-3 w-1 h-1 bg-[#6F8172] rounded-full" />
+              <div className="absolute -bottom-3 w-1 h-1 bg-[#4E6478] rounded-full" />
             )}
           </button>
         ))}
@@ -323,13 +333,13 @@ export default function Itinerary() {
       <div className="px-5 md:px-0 py-4 md:pt-0 flex gap-4 items-stretch h-52 md:h-80">
         <div className="flex items-center justify-center w-6 shrink-0">
           <span
-            className="font-serif text-[1.1rem] font-bold tracking-widest text-[#43473F]"
+            className="font-serif text-[1.1rem] font-bold tracking-widest text-[#3D434A]"
             style={{ writingMode: 'vertical-rl', textOrientation: 'upright' }}
           >
             {day.dayLabel}
           </span>
         </div>
-        <div className="relative flex-1 rounded-xl overflow-hidden shadow-sm bg-[#DED9CF]">
+        <div className="relative flex-1 rounded-xl overflow-hidden shadow-sm bg-[#D9DBDC]">
           <img
             src={day.image}
             alt={day.subtitle}
@@ -371,18 +381,18 @@ export default function Itinerary() {
                 onClick={() => openView(item)}
               >
                 <div className="w-16 text-right pr-4 pt-1 shrink-0">
-                  <span className="text-[1.05rem] font-bold tracking-wider text-[#4A4A43]">
+                  <span className="text-[1.05rem] font-bold tracking-wider text-[#3D434A]">
                     {item.time || '--:--'}
                   </span>
                 </div>
                 <div className="relative w-4 flex justify-center shrink-0">
                   {i < items.length - 1 && (
-                    <div className="absolute top-3 bottom-[-40px] w-0 border-l-2 border-dotted border-[#AEBBAF]" />
+                    <div className="absolute top-3 bottom-[-40px] w-0 border-l-2 border-dotted border-[#A7B2BE]" />
                   )}
-                  <div className="w-[7px] h-[7px] rounded-full bg-sage mt-[9px] z-10 border-2 border-[#E9E5DE] shadow-[0_0_0_1.5px_#CBD2C9] group-hover:scale-125 transition-transform" />
+                  <div className="w-[7px] h-[7px] rounded-full bg-sage mt-[9px] z-10 border-2 border-[#E7E4DE] shadow-[0_0_0_1.5px_#C7CDD3] group-hover:scale-125 transition-transform" />
                 </div>
                 <div className="flex-1 pl-4 pb-2">
-                  <h4 className="font-serif text-[1.15rem] font-bold text-[#43473F] leading-tight mb-2 tracking-wide">
+                  <h4 className="font-serif text-[1.15rem] font-bold text-[#3D434A] leading-tight mb-2 tracking-wide">
                     {item.title}
                   </h4>
                   {item.tag && (
@@ -391,7 +401,7 @@ export default function Itinerary() {
                     </span>
                   )}
                   {item.notes && (
-                    <p className="text-[0.82rem] text-[#6B685C] mt-2 whitespace-pre-line">{item.notes}</p>
+                    <p className="text-[0.82rem] text-[#6E747B] mt-2 whitespace-pre-line">{item.notes}</p>
                   )}
                 </div>
               </div>
@@ -401,7 +411,7 @@ export default function Itinerary() {
 
         <button
           onClick={openNew}
-          className="w-full py-3 border border-dashed border-[#C4BCAC] text-[#A5998A] rounded-xl text-sm tracking-widest flex items-center justify-center gap-2 hover:bg-[#F4F1EB] transition-colors mt-2"
+          className="w-full py-3 border border-dashed border-[#C2C6CB] text-[#9AA1AA] rounded-xl text-sm tracking-widest flex items-center justify-center gap-2 hover:bg-[#F4F1EC] transition-colors mt-2"
         >
           + 新增行程
         </button>
@@ -419,15 +429,15 @@ export default function Itinerary() {
                 target="_blank"
                 rel="noreferrer"
                 title={`導航到 ${hotel.name}`}
-                className="flex flex-col items-center justify-center px-3 border-r border-[#DED9CF] shrink-0 active:opacity-70 transition-opacity"
+                className="flex flex-col items-center justify-center px-3 border-r border-[#D9DBDC] shrink-0 active:opacity-70 transition-opacity"
               >
                 <BedDouble size={19} strokeWidth={1.8} className="text-sage mb-1" />
                 <span className="text-[0.5rem] text-sage font-bold tracking-widest leading-none mt-0.5">回宿</span>
               </a>
             ) : (
-              <div className="flex flex-col items-center justify-center px-3 border-r border-[#DED9CF] shrink-0">
-                <BedDouble size={19} strokeWidth={1.8} className="text-[#C4BCAC] mb-1" />
-                <span className="text-[0.5rem] text-[#C4BCAC] font-bold tracking-widest leading-none mt-0.5">回程</span>
+              <div className="flex flex-col items-center justify-center px-3 border-r border-[#D9DBDC] shrink-0">
+                <BedDouble size={19} strokeWidth={1.8} className="text-[#C2C6CB] mb-1" />
+                <span className="text-[0.5rem] text-[#C2C6CB] font-bold tracking-widest leading-none mt-0.5">回程</span>
               </div>
             )}
             {/* Current event（今天時跟著英國當地時間走） */}
@@ -436,12 +446,12 @@ export default function Itinerary() {
               onClick={() => openView(curItem)}
             >
               <div className="flex items-center gap-2 mb-1">
-                <span className="font-serif text-xl font-bold text-[#43473F] leading-none">{curItem.time || '--:--'}</span>
-                <span className="text-[0.5rem] border border-[#C4BCAC] text-latte px-1.5 py-0.5 rounded tracking-widest shrink-0">
+                <span className="font-serif text-xl font-bold text-[#3D434A] leading-none">{curItem.time || '--:--'}</span>
+                <span className="text-[0.5rem] border border-[#C2C6CB] text-latte px-1.5 py-0.5 rounded tracking-widest shrink-0">
                   {isToday ? `現在 UK ${hhmm}` : '行程預覽'}
                 </span>
               </div>
-              <p className="font-serif font-bold text-[#43473F] text-[0.88rem] truncate mb-0.5">{curItem.title}</p>
+              <p className="font-serif font-bold text-[#3D434A] text-[0.88rem] truncate mb-0.5">{curItem.title}</p>
               {nextItem && (
                 <p className="text-[0.62rem] text-gray-500 truncate flex items-center gap-1">
                   <span className="text-gray-400">→</span> {nextItem.title}
@@ -451,14 +461,14 @@ export default function Itinerary() {
             {/* Next time */}
             {nextItem && (
               <div
-                className="flex flex-col items-center justify-center px-3 border-l border-[#DED9CF] shrink-0 min-w-[64px] cursor-pointer active:opacity-70 transition-opacity"
+                className="flex flex-col items-center justify-center px-3 border-l border-[#D9DBDC] shrink-0 min-w-[64px] cursor-pointer active:opacity-70 transition-opacity"
                 onClick={() => openView(nextItem)}
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B685C" strokeWidth="2" className="mb-1">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E747B" strokeWidth="2" className="mb-1">
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
-                <span className="font-serif font-bold text-[#43473F] text-base leading-none">{nextItem.time || '--:--'}</span>
+                <span className="font-serif font-bold text-[#3D434A] text-base leading-none">{nextItem.time || '--:--'}</span>
                 <span className="text-[0.5rem] text-gray-500 tracking-widest mt-1">下個時間</span>
               </div>
             )}
@@ -480,7 +490,7 @@ export default function Itinerary() {
             {/* Modal header */}
             <div className="px-6 py-4 flex justify-between items-center border-b border-gray-100/80 bg-white/50 shrink-0">
               {editMode ? (
-                <h3 className="font-serif font-bold text-lg tracking-widest text-[#43473F]">
+                <h3 className="font-serif font-bold text-lg tracking-widest text-[#3D434A]">
                   {isNew ? '新增行程' : '編輯行程'}
                 </h3>
               ) : (
@@ -498,11 +508,11 @@ export default function Itinerary() {
               <div className="flex items-center gap-4">
                 {!editMode && viewItem.id && (
                   <>
-                    <button onClick={startEdit} className="text-xl text-gray-400 hover:text-[#4A4A43] transition-colors" title="編輯">✏️</button>
+                    <button onClick={startEdit} className="text-xl text-gray-400 hover:text-[#3D434A] transition-colors" title="編輯">✏️</button>
                     <button onClick={handleDelete} className="text-xl text-gray-400 hover:text-[#B08A8B] transition-colors" title="刪除">🗑️</button>
                   </>
                 )}
-                <button onClick={closeModal} className="text-2xl font-light text-gray-400 hover:text-[#4A4A43] transition-colors leading-none">×</button>
+                <button onClick={closeModal} className="text-2xl font-light text-gray-400 hover:text-[#3D434A] transition-colors leading-none">×</button>
               </div>
             </div>
 
@@ -524,7 +534,7 @@ export default function Itinerary() {
                     onError={e => { e.target.style.display = 'none' }}
                   />
                 )}
-                <h2 className="font-serif text-[1.6rem] font-bold text-[#43473F] mb-3 leading-snug">
+                <h2 className="font-serif text-[1.6rem] font-bold text-[#3D434A] mb-3 leading-snug">
                   {viewItem.title}
                 </h2>
 
@@ -536,13 +546,13 @@ export default function Itinerary() {
                 )}
 
                 {viewItem.reservationNo && (
-                  <div className="mb-8 bg-[#F4F1EB] border border-[#DED9CF] p-5 rounded-xl shadow-sm relative overflow-hidden">
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#C4BCAC]" />
-                    <p className="text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase font-bold mb-2">Reservation</p>
-                    <p className="font-serif font-bold text-lg text-[#43473F]">{viewItem.title}</p>
-                    <div className="border-t border-dashed border-[#DED9CF] pt-4 mt-4 relative pb-2">
-                      <p className="text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">Confirmation No.</p>
-                      <p className="font-mono text-xl font-bold text-[#4A4A43] tracking-widest">{viewItem.reservationNo}</p>
+                  <div className="mb-8 bg-[#F4F1EC] border border-[#D9DBDC] p-5 rounded-xl shadow-sm relative overflow-hidden">
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#C2C6CB]" />
+                    <p className="text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase font-bold mb-2">Reservation</p>
+                    <p className="font-serif font-bold text-lg text-[#3D434A]">{viewItem.title}</p>
+                    <div className="border-t border-dashed border-[#D9DBDC] pt-4 mt-4 relative pb-2">
+                      <p className="text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase mb-1 font-bold">Confirmation No.</p>
+                      <p className="font-mono text-xl font-bold text-[#3D434A] tracking-widest">{viewItem.reservationNo}</p>
                       <div className="stamp-tag">訂單代號</div>
                     </div>
                   </div>
@@ -550,11 +560,11 @@ export default function Itinerary() {
 
                 {viewItem.tag === '住宿' && (
                   <div className="mb-8 bg-white border border-gray-100 p-4 rounded-xl shadow-sm">
-                    <p className="text-[0.58rem] text-[#AD8B76] tracking-[0.2em] uppercase font-bold mb-3">住宿憑證（Vouchers）</p>
+                    <p className="text-[0.58rem] text-[#A2503F] tracking-[0.2em] uppercase font-bold mb-3">住宿憑證（Vouchers）</p>
                     <p className="text-[0.78rem] text-gray-400 text-center py-3 italic">尚未上傳憑證</p>
                     <button
                       onClick={() => alert('PDF 上傳功能即將推出，請先將訂房確認信儲存於手機相簿 🙏')}
-                      className="w-full mt-1 py-2.5 border border-dashed border-[#C4BCAC] text-[#A5998A] rounded-xl text-[0.75rem] tracking-widest hover:bg-[#F4F1EB] transition-colors"
+                      className="w-full mt-1 py-2.5 border border-dashed border-[#C2C6CB] text-[#9AA1AA] rounded-xl text-[0.75rem] tracking-widest hover:bg-[#F4F1EC] transition-colors"
                     >
                       ＋ 上傳 PDF
                     </button>
@@ -563,24 +573,24 @@ export default function Itinerary() {
 
                 {(viewItem.phone || viewItem.notes || viewItem.details) && (
                   <div className="flex items-center gap-2 mb-5">
-                    <span className="text-[#A5998A] text-xs">ⓘ</span>
-                    <span className="text-[0.6rem] text-[#A5998A] tracking-[0.2em] uppercase font-bold">關於此處（About）</span>
+                    <span className="text-[#9AA1AA] text-xs">ⓘ</span>
+                    <span className="text-[0.6rem] text-[#9AA1AA] tracking-[0.2em] uppercase font-bold">關於此處（About）</span>
                     <div className="flex-1 h-[1px] bg-gray-100" />
                   </div>
                 )}
 
                 {viewItem.phone && (
                   <div className="mb-6 bg-white border border-gray-100 p-4 rounded-xl shadow-sm flex items-center gap-4">
-                    <span className="text-[#A5998A] text-xl">📞</span>
+                    <span className="text-[#9AA1AA] text-xl">📞</span>
                     <div>
-                      <p className="text-[0.55rem] text-[#A5998A] tracking-[0.2em] uppercase mb-0.5 font-bold">Phone / GPS</p>
-                      <p className="font-mono font-bold text-lg text-[#43473F] tracking-wider">{viewItem.phone}</p>
+                      <p className="text-[0.55rem] text-[#9AA1AA] tracking-[0.2em] uppercase mb-0.5 font-bold">Phone / GPS</p>
+                      <p className="font-mono font-bold text-lg text-[#3D434A] tracking-wider">{viewItem.phone}</p>
                     </div>
                   </div>
                 )}
 
                 {viewItem.notes && (
-                  <p className="text-[0.9rem] text-[#6B685C] leading-relaxed mb-6 whitespace-pre-line">{viewItem.notes}</p>
+                  <p className="text-[0.9rem] text-[#6E747B] leading-relaxed mb-6 whitespace-pre-line">{viewItem.notes}</p>
                 )}
 
                 {viewItem.details && (
@@ -588,7 +598,7 @@ export default function Itinerary() {
                     <div className="absolute left-0 top-1 bottom-1 w-[1px] bg-gray-200" />
                     {viewItem.details.split('\n').filter(l => l.trim()).map((line, idx) => (
                       <div key={idx} className="relative text-[0.85rem] text-gray-600 leading-relaxed">
-                        <div className="absolute left-[-21px] top-2 w-2 h-2 rounded-full bg-[#C4BCAC]" />
+                        <div className="absolute left-[-21px] top-2 w-2 h-2 rounded-full bg-[#C2C6CB]" />
                         {line}
                       </div>
                     ))}
@@ -602,20 +612,20 @@ export default function Itinerary() {
               <div className="flex-1 overflow-y-auto hide-scrollbar px-6 py-6 space-y-5">
                 <div className="flex gap-4">
                   <div className="w-1/3">
-                    <label className="block text-[0.58rem] text-[#6F8172] tracking-[0.2em] uppercase mb-1 font-bold">時間</label>
+                    <label className="block text-[0.58rem] text-[#4E6478] tracking-[0.2em] uppercase mb-1 font-bold">時間</label>
                     <input
                       type="time"
                       value={form.time}
                       onChange={e => setForm(f => ({ ...f, time: e.target.value }))}
-                      className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] font-mono bg-transparent text-lg transition-colors"
+                      className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#4E6478] font-mono bg-transparent text-lg transition-colors"
                     />
                   </div>
                   <div className="flex-1">
-                    <label className="block text-[0.58rem] text-[#6F8172] tracking-[0.2em] uppercase mb-1 font-bold">標籤</label>
+                    <label className="block text-[0.58rem] text-[#4E6478] tracking-[0.2em] uppercase mb-1 font-bold">標籤</label>
                     <select
                       value={form.tag}
                       onChange={e => setForm(f => ({ ...f, tag: e.target.value }))}
-                      className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] bg-transparent text-base transition-colors"
+                      className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#4E6478] bg-transparent text-base transition-colors"
                     >
                       {TAGS.map(t => <option key={t}>{t}</option>)}
                     </select>
@@ -623,109 +633,109 @@ export default function Itinerary() {
                 </div>
 
                 <div>
-                  <label className="block text-[0.58rem] text-[#6F8172] tracking-[0.2em] uppercase mb-1 font-bold">標題 *</label>
+                  <label className="block text-[0.58rem] text-[#4E6478] tracking-[0.2em] uppercase mb-1 font-bold">標題 *</label>
                   <input
                     value={form.title}
                     onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
                     placeholder="例：午餐：英式炸魚薯條"
                     autoFocus
-                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] font-serif bg-transparent text-base transition-colors"
+                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#4E6478] font-serif bg-transparent text-base transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[0.58rem] text-[#6F8172] tracking-[0.2em] uppercase mb-1 font-bold">列表簡介（可換行）</label>
+                  <label className="block text-[0.58rem] text-[#4E6478] tracking-[0.2em] uppercase mb-1 font-bold">列表簡介（可換行）</label>
                   <textarea
                     rows={2}
                     value={form.notes}
                     onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
                     placeholder="顯示在時間軸上的說明"
-                    className="w-full border border-gray-300 p-3 rounded-md outline-none focus:border-[#6F8172] bg-transparent text-sm resize-none transition-colors"
+                    className="w-full border border-gray-300 p-3 rounded-md outline-none focus:border-[#4E6478] bg-transparent text-sm resize-none transition-colors"
                   />
                 </div>
 
                 <div className="border-t border-dashed border-gray-200" />
 
                 <div>
-                  <label className="block text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">地址</label>
+                  <label className="block text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase mb-1 font-bold">地址</label>
                   <input
                     value={form.address}
                     onChange={e => setForm(f => ({ ...f, address: e.target.value }))}
                     placeholder="導航用地址"
-                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] bg-transparent text-sm transition-colors"
+                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#4E6478] bg-transparent text-sm transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">Google Maps 連結</label>
+                  <label className="block text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase mb-1 font-bold">Google Maps 連結</label>
                   <input
                     value={form.mapUrl}
                     onChange={e => setForm(f => ({ ...f, mapUrl: e.target.value }))}
                     placeholder="https://maps.app.goo.gl/..."
-                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] bg-transparent text-sm transition-colors"
+                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#4E6478] bg-transparent text-sm transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">圖片網址（選填）</label>
+                  <label className="block text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase mb-1 font-bold">圖片網址（選填）</label>
                   <input
                     value={form.image}
                     onChange={e => setForm(f => ({ ...f, image: e.target.value }))}
                     placeholder="貼景點照片網址，顯示在彈窗上方"
-                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] bg-transparent text-sm transition-colors"
+                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#4E6478] bg-transparent text-sm transition-colors"
                   />
                 </div>
 
                 <div className="flex gap-4">
                   <div className="flex-1">
-                    <label className="block text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">電話</label>
+                    <label className="block text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase mb-1 font-bold">電話</label>
                     <input
                       value={form.phone}
                       onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
                       placeholder="+44..."
-                      className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] font-mono bg-transparent text-sm transition-colors"
+                      className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#4E6478] font-mono bg-transparent text-sm transition-colors"
                     />
                   </div>
                   <div className="flex-1">
-                    <label className="block text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">預約代號</label>
+                    <label className="block text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase mb-1 font-bold">預約代號</label>
                     <input
                       value={form.reservationNo}
                       onChange={e => setForm(f => ({ ...f, reservationNo: e.target.value }))}
                       placeholder="無可留空"
-                      className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] font-mono bg-transparent text-sm transition-colors"
+                      className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#4E6478] font-mono bg-transparent text-sm transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">官方網站</label>
+                  <label className="block text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase mb-1 font-bold">官方網站</label>
                   <input
                     value={form.website}
                     onChange={e => setForm(f => ({ ...f, website: e.target.value }))}
                     placeholder="https://..."
-                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#6F8172] bg-transparent text-sm transition-colors"
+                    className="w-full border-b border-gray-300 p-2 outline-none focus:border-[#4E6478] bg-transparent text-sm transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">參考文章（一行一篇：標題 | 網址）</label>
+                  <label className="block text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase mb-1 font-bold">參考文章（一行一篇：標題 | 網址）</label>
                   <textarea
                     rows={3}
                     value={form.articles}
                     onChange={e => setForm(f => ({ ...f, articles: e.target.value }))}
                     placeholder={'英國自駕注意事項 | https://...\n只貼網址也可以'}
-                    className="w-full border border-gray-300 p-3 rounded-md outline-none focus:border-[#6F8172] bg-transparent text-sm resize-none transition-colors"
+                    className="w-full border border-gray-300 p-3 rounded-md outline-none focus:border-[#4E6478] bg-transparent text-sm resize-none transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[0.58rem] text-[#A5998A] tracking-[0.2em] uppercase mb-1 font-bold">詳細內文（換行自動分段）</label>
+                  <label className="block text-[0.58rem] text-[#9AA1AA] tracking-[0.2em] uppercase mb-1 font-bold">詳細內文（換行自動分段）</label>
                   <textarea
                     rows={4}
                     value={form.details}
                     onChange={e => setForm(f => ({ ...f, details: e.target.value }))}
                     placeholder="輸入詳細介紹或筆記..."
-                    className="w-full border border-gray-300 p-3 rounded-md outline-none focus:border-[#6F8172] bg-transparent text-sm resize-none transition-colors"
+                    className="w-full border border-gray-300 p-3 rounded-md outline-none focus:border-[#4E6478] bg-transparent text-sm resize-none transition-colors"
                   />
                 </div>
               </div>
@@ -742,7 +752,7 @@ export default function Itinerary() {
                     href={viewItem.mapUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="block w-full bg-[#6F8172] text-white py-3.5 rounded text-center text-sm tracking-widest font-bold shadow-md active:opacity-80 transition-opacity"
+                    className="block w-full bg-[#4E6478] text-white py-3.5 rounded text-center text-sm tracking-widest font-bold shadow-md active:opacity-80 transition-opacity"
                   >
                     🧭 Google Maps 導航
                   </a>
@@ -752,7 +762,7 @@ export default function Itinerary() {
                     href={viewItem.website}
                     target="_blank"
                     rel="noreferrer"
-                    className="block w-full bg-[#AD8B76] text-white py-3.5 rounded text-center text-sm tracking-widest font-bold shadow-md active:opacity-80 transition-opacity"
+                    className="block w-full bg-[#A2503F] text-white py-3.5 rounded text-center text-sm tracking-widest font-bold shadow-md active:opacity-80 transition-opacity"
                   >
                     🌐 官方網站
                   </a>
@@ -763,7 +773,7 @@ export default function Itinerary() {
                     href={a.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="block w-full bg-white border border-[#AD8B76] text-[#8A6A4C] py-3 rounded text-center text-sm font-bold shadow-sm active:opacity-80 transition-opacity truncate px-4"
+                    className="block w-full bg-white border border-[#A2503F] text-[#7C3B2E] py-3 rounded text-center text-sm font-bold shadow-sm active:opacity-80 transition-opacity truncate px-4"
                   >
                     📖 {a.title}
                   </a>
@@ -779,14 +789,14 @@ export default function Itinerary() {
               >
                 <button
                   onClick={closeModal}
-                  className="flex-1 py-3.5 bg-[#F4F1EB] text-gray-500 rounded-xl text-xs tracking-widest font-bold uppercase hover:bg-gray-200 transition-colors"
+                  className="flex-1 py-3.5 bg-[#F4F1EC] text-gray-500 rounded-xl text-xs tracking-widest font-bold uppercase hover:bg-gray-200 transition-colors"
                 >
                   取消
                 </button>
                 <button
                   onClick={handleSave}
                   disabled={!form.title.trim()}
-                  className="flex-1 py-3.5 bg-[#6F8172] text-white rounded-xl text-xs tracking-widest font-bold uppercase disabled:opacity-40 shadow-md active:scale-[0.98] transition-transform"
+                  className="flex-1 py-3.5 bg-[#4E6478] text-white rounded-xl text-xs tracking-widest font-bold uppercase disabled:opacity-40 shadow-md active:scale-[0.98] transition-transform"
                 >
                   儲存
                 </button>
