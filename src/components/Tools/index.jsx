@@ -1,5 +1,11 @@
+import { useState } from 'react'
+import CustomsCard from './CustomsCard'
+
 export default function Tools() {
+  const [showCustomsCard, setShowCustomsCard] = useState(false)
+
   return (
+    <>
     <div className="px-6 py-6 space-y-8 pb-32 font-sans md:px-8 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-10 md:pb-24 md:items-start">
 
       {/* Travel Agency Official Page */}
@@ -79,6 +85,24 @@ export default function Tools() {
           ))}
         </ul>
         <p className="text-[0.68rem] text-gray-400 mt-3">※ 飯店可能因客滿改為「同級」飯店，完整候補清單請見「行程」頁各日住宿卡片。</p>
+      </section>
+
+      {/* Border Control Info Card */}
+      <section className="border-t border-[#D6D0C4] pt-6 md:col-span-2">
+        <h3 className="text-sm font-bold text-latte tracking-[0.2em] uppercase mb-4 flex items-center gap-1.5">
+          ✦ 過海關說明卡
+        </h3>
+        <div className="text-sm text-[#3D434A] space-y-4">
+          <p className="text-[0.75rem] text-[#838B93] leading-relaxed">
+            台灣護照目前無法走英國 eGates，入境需經人工櫃檯問話。這張卡以<span className="font-bold text-latte">英文為主、中文為輔</span>，把海關可能問到的入境目的、停留天數、住宿、回程證明整理好，不會英文也能直接遞給官員看。
+          </p>
+          <button
+            onClick={() => setShowCustomsCard(true)}
+            className="block w-full text-center bg-latte text-oat font-bold tracking-widest text-xs rounded-xl py-3 shadow-[0_4px_10px_-4px_rgba(162,80,63,0.6)] active:scale-95 transition-transform"
+          >
+            打開全螢幕展示 →
+          </button>
+        </div>
       </section>
 
       {/* Pre-trip: ETA */}
@@ -164,5 +188,8 @@ export default function Tools() {
       </section>
 
     </div>
+
+    {showCustomsCard && <CustomsCard onClose={() => setShowCustomsCard(false)} />}
+    </>
   )
 }

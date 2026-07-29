@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { BedDouble } from 'lucide-react'
 import { ref, onValue, push, set, remove } from 'firebase/database'
-import { db } from '../../firebase'
+import { db, authReady } from '../../firebase'
 import { parseArticles } from '../../utils/articles'
 
 // 每晚住宿（index 對應 DAY_DATA），query 用於 Google Maps 導航搜尋
@@ -212,9 +212,12 @@ function useItems(day) {
   useEffect(() => {
     setLoading(true)
     setItems([])
-    try {
+    let cancelled = false
+    let unsub = () => {}
+    authReady.then(() => {
+      if (cancelled) return
       const r = ref(db, `itinerary/day${day}`)
-      const unsub = onValue(r, (snap) => {
+      unsub = onValue(r, (snap) => {
         const data = snap.val()
         setItems(
           data
@@ -225,9 +228,10 @@ function useItems(day) {
         )
         setLoading(false)
       }, () => setLoading(false))
-      return unsub
-    } catch {
-      setLoading(false)
+    })
+    return () => {
+      cancelled = true
+      unsub()
     }
   }, [day])
 
