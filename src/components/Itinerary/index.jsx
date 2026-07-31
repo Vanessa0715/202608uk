@@ -4,19 +4,38 @@ import { ref, onValue, push, set, remove } from 'firebase/database'
 import { db, authReady } from '../../firebase'
 import { parseArticles } from '../../utils/articles'
 
-// 每晚住宿（index 對應 DAY_DATA），query 用於 Google Maps 導航搜尋
-const HOTELS = [
-  { name: '綠藤輕旅 Lütel Hotel',              query: '綠藤輕旅 Lütel Hotel 桃園' },
-  { name: 'Hilton Heathrow Airport Terminal 5', query: 'Hilton Heathrow Airport Terminal 5' },
-  { name: 'Park Plaza Leeds',                   query: 'Park Plaza Leeds' },
-  { name: 'Hotel Hard Days Night',              query: 'Hotel Hard Days Night Liverpool' },
-  { name: 'Crowne Plaza Stratford upon Avon',   query: 'Crowne Plaza Stratford upon Avon' },
-  { name: 'Courtyard by Marriott Oxford South', query: 'Courtyard by Marriott Oxford South' },
-  { name: 'Novotel London Wembley',             query: 'Novotel London Wembley' },
-  { name: 'Novotel London Wembley',             query: 'Novotel London Wembley' },
-  null, // 8/10 深夜班機返台，無住宿
-  null, // 8/11 返抵國門，行程結束
-]
+// 「回宿」導航目的地：優先用住宿項目的地址，其次從 mapUrl 的 query 參數還原，最後才退回標題
+function stayDestination(stay) {
+  if (stay.address) return stay.address
+  if (stay.mapUrl) {
+    try {
+      const q = new URL(stay.mapUrl).searchParams.get('query')
+      if (q) return q
+    } catch { /* mapUrl 不是合法網址就略過 */ }
+  }
+  return stay.title.replace(/^入住[:：]\s*/, '')
+}
+
+// 每天的「今晚住宿」直接即時讀 Firebase itinerary/day{n} 裡 tag 為「住宿」的項目，
+// 不再另外硬編一份飯店清單，行程頁改了住宿，這裡跟工具頁都會自動跟著變。
+function useTonightHotel(dayIndex) {
+  const [hotel, setHotel] = useState(null)
+  useEffect(() => {
+    let cancelled = false
+    let unsub = () => {}
+    authReady.then(() => {
+      if (cancelled) return
+      const r = ref(db, `itinerary/day${dayIndex + 1}`)
+      unsub = onValue(r, (snap) => {
+        const data = snap.val()
+        const stay = data && Object.values(data).find(v => v.tag === '住宿')
+        setHotel(stay ? { name: stay.title.replace(/^入住[:：]\s*/, ''), destination: stayDestination(stay) } : null)
+      }, () => setHotel(null))
+    })
+    return () => { cancelled = true; unsub() }
+  }, [dayIndex])
+  return hotel
+}
 
 // 英國當地時間，每 30 秒更新一次
 function useNowLondon() {
@@ -303,7 +322,7 @@ export default function Itinerary() {
     const d = nowLondon.getDate() - (nowLondon.getHours() < 6 ? 1 : 0)
     if (d >= 2 && d <= 11) hotelIdx = d - 2
   }
-  const hotel = HOTELS[hotelIdx]
+  const hotel = useTonightHotel(hotelIdx)
 
   return (
     <div>
@@ -430,7 +449,7 @@ export default function Itinerary() {
             {/* 回宿：一鍵導航到今晚住宿 */}
             {hotel ? (
               <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(hotel.query)}`}
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(hotel.destination)}`}
                 target="_blank"
                 rel="noreferrer"
                 title={`導航到 ${hotel.name}`}

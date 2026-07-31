@@ -1,8 +1,52 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { ref, onValue } from 'firebase/database'
+import { db, authReady } from '../../firebase'
+import { DAY_INFO } from '../../utils/dayInfo'
 import CustomsCard from './CustomsCard'
+
+// 住宿總覽直接即時讀 Firebase itinerary/day{n} 裡 tag 為「住宿」的項目，
+// 跟「行程」頁、浮動卡「回宿」按鈕共用同一份資料，改行程時這裡會自動跟著變。
+function useAccommodationOverview() {
+  const [stays, setStays] = useState(null) // null = 讀取中
+
+  useEffect(() => {
+    let cancelled = false
+    let unsub = () => {}
+    authReady.then(() => {
+      if (cancelled) return
+      const r = ref(db, 'itinerary')
+      unsub = onValue(r, (snap) => {
+        const data = snap.val() || {}
+        const result = DAY_INFO.map((info, i) => {
+          const dayItems = data[`day${i + 1}`]
+          const stay = dayItems && Object.values(dayItems).find(v => v.tag === '住宿')
+          return stay ? { ...info, name: stay.title.replace(/^入住[:：]\s*/, '') } : null
+        }).filter(Boolean)
+        setStays(result)
+      }, () => setStays([]))
+    })
+    return () => { cancelled = true; unsub() }
+  }, [])
+
+  return stays
+}
+
+// 連續兩晚住同一家飯店時，合併成一行「08/08–09」顯示
+function mergeConsecutiveStays(stays) {
+  return stays.reduce((acc, cur) => {
+    const prev = acc[acc.length - 1]
+    if (prev && prev.name === cur.name) {
+      prev.date = `${prev.date}–${cur.date.split('/')[1]}`
+    } else {
+      acc.push({ ...cur })
+    }
+    return acc
+  }, [])
+}
 
 export default function Tools() {
   const [showCustomsCard, setShowCustomsCard] = useState(false)
+  const accommodations = useAccommodationOverview()
 
   return (
     <>
@@ -66,15 +110,9 @@ export default function Tools() {
           ✦ Accommodation
         </h3>
         <ul className="space-y-4 text-sm">
-          {[
-            { date: '08/02', city: '桃園機場周邊', name: '綠藤輕旅 Lütel Hotel（提前入住）' },
-            { date: '08/03', city: '倫敦希斯洛', name: 'Hilton Heathrow Airport Terminal 5' },
-            { date: '08/04', city: '利茲', name: 'Park Plaza Leeds' },
-            { date: '08/05', city: '利物浦', name: 'Hotel Hard Days Night' },
-            { date: '08/06', city: '史特拉福', name: 'Crowne Plaza Stratford upon Avon' },
-            { date: '08/07', city: '牛津', name: 'Courtyard by Marriott Oxford South' },
-            { date: '08/08–09', city: '倫敦', name: 'Novotel London Wembley' },
-          ].map(({ date, city, name }) => (
+          {accommodations === null ? (
+            <li className="h-16 bg-[#F2F4F6] rounded-xl animate-pulse" />
+          ) : mergeConsecutiveStays(accommodations).map(({ date, city, name }) => (
             <li key={date} className="flex justify-between items-start border-b border-dashed border-gray-100 pb-3 last:border-0 last:pb-0">
               <div>
                 <div className="text-[0.62rem] text-gray-400">{date} {city}</div>

@@ -1,3 +1,28 @@
+import { useState, useEffect } from 'react'
+import { ref, onValue } from 'firebase/database'
+import { db, authReady } from '../../firebase'
+
+// 抵英第一晚住宿直接即時讀 Firebase itinerary/day2（8/3）的「住宿」項目，
+// 跟行程頁、工具頁住宿總覽共用同一份資料，換飯店不會再漏改這張海關卡。
+function useFirstNightHotel() {
+  const [name, setName] = useState(null)
+  useEffect(() => {
+    let cancelled = false
+    let unsub = () => {}
+    authReady.then(() => {
+      if (cancelled) return
+      const r = ref(db, 'itinerary/day2')
+      unsub = onValue(r, (snap) => {
+        const data = snap.val()
+        const stay = data && Object.values(data).find(v => v.tag === '住宿')
+        setName(stay ? stay.title.replace(/^入住[:：]\s*/, '') : null)
+      }, () => setName(null))
+    })
+    return () => { cancelled = true; unsub() }
+  }, [])
+  return name
+}
+
 function Section({ label, en, zh }) {
   return (
     <div className="border-t border-gray-100 pt-4 first:border-0 first:pt-0">
@@ -9,6 +34,8 @@ function Section({ label, en, zh }) {
 }
 
 export default function CustomsCard({ onClose }) {
+  const firstNightHotel = useFirstNightHotel()
+
   return (
     <div className="fixed inset-0 z-50 bg-white flex flex-col animate-fade-in">
       <div className="flex justify-between items-center px-5 py-4 border-b border-gray-200 shrink-0">
@@ -55,8 +82,8 @@ export default function CustomsCard({ onClose }) {
         />
         <Section
           label="Accommodation ・ 住宿"
-          en="First night: Hilton London Heathrow Airport Terminal 5. A hotel is booked for every night of the trip."
-          zh="第一晚：希斯洛機場希爾頓（T5航廈），全程皆已訂房"
+          en={`First night: ${firstNightHotel || 'hotel confirmed'}. A hotel is booked for every night of the trip.`}
+          zh={`第一晚：${firstNightHotel || '（載入中）'}，全程皆已訂房`}
         />
         <Section
           label="Return Flight ・ 回程機票"
